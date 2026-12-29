@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Day Pricing: Seattle Sports, Hotels &amp; Housing</title>
+<meta name="description" content="How Seattle sports move hotel and housing prices. An Applied Analytics Club project.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+* { margin: 0; }
+:root {
+  --ink: #14213D;
+  --paper: #F6F7F3;
+  --paper2: #E8ECE3;
+  --green: #346C1B;
+  --green-light: #8FD16A;
+  --orange: #B4561A;
+  --body: #4A5568;
+  --muted: #5B6270;
+  --line: #D5DACF;
+  --light: #F6F7F3;
+  --lightbody: #C9D3E3;
+}
+
+body { font-family: 'Public Sans', Arial, sans-serif; color: var(--ink); }
+
+section {
+  box-sizing: border-box;
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); }
+section.accent { background: var(--green); justify-content: center; }
+
+/* ---------- headings ---------- */
+.head { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-size: 28px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--green); }
+h1 { font-family: 'Oswald', Arial, sans-serif; font-size: 160px; font-weight: 600; line-height: 1; text-transform: uppercase; color: var(--light); }
+h2 { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1.05; text-transform: uppercase; color: var(--ink); }
+h3 { font-family: 'Oswald', Arial, sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.lead { font-size: 32px; line-height: 1.35; color: var(--body); }
+
+section.dark .eyebrow { color: var(--green-light); }
+section.dark h2 { color: var(--light); }
+section.dark .lead { color: var(--lightbody); }
+section.accent .eyebrow { color: #E3EEDB; }
+section.accent h2 { color: var(--light); font-size: 96px; }
+section.accent .lead { color: #E3EEDB; }
+
+/* ---------- cover ---------- */
+.cover-sub { font-size: 44px; line-height: 1.25; color: var(--lightbody); }
+.cover-meta { font-size: 28px; color: var(--lightbody); }
+.cover-bar { width: 160px; height: 12px; background: var(--green-light); }
+.spacer { flex: 1; }
+
+/* ---------- chart slides ---------- */
+.row { display: flex; gap: 56px; align-items: center; }
+.row.center { justify-content: center; }
+.row.top { align-items: flex-start; }
+.chart { background: #FFFFFF; border: 2px solid var(--line); border-radius: 12px; padding: 16px; }
+.stats { display: flex; flex-direction: column; gap: 40px; flex: 1; }
+.stat { display: flex; flex-direction: column; gap: 6px; }
+.big { font-family: 'Oswald', Arial, sans-serif; font-size: 96px; font-weight: 600; line-height: 1; color: var(--green); }
+.stat .ink { color: var(--ink); }
+.stat .warm { color: var(--orange); }
+.statlabel { font-size: 28px; line-height: 1.3; color: var(--body); }
+.note { font-size: 28px; line-height: 1.3; font-style: italic; color: var(--muted); }
+.pair { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.caption { font-size: 28px; line-height: 1.3; color: var(--body); }
+
+/* ---------- cards ---------- */
+.cards { display: flex; gap: 40px; }
+.card { flex: 1; background: #FFFFFF; border: 2px solid var(--line); border-radius: 16px; padding: 48px; display: flex; flex-direction: column; gap: 20px; }
+.cardlabel { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.card .big { font-size: 96px; }
+.cardtext { font-size: 28px; line-height: 1.4; color: var(--body); }
+.verdict { font-size: 28px; font-weight: 700; padding: 12px 28px; border-radius: 40px; align-self: flex-start; }
+.verdict.yes { background: #DCEBD3; color: #24501A; }
+.verdict.no { background: #F6E0D2; color: #7A3410; }
+.card-icon { width: 64px; height: 64px; color: var(--green); }
+
+/* ---------- table ---------- */
+.datatable { font-size: 26px; color: var(--ink); width: 100%; }
+.datatable .rowband { background: #F6F7F3; }
+
+/* ---------- takeaways ---------- */
+.steps { display: flex; flex-direction: column; gap: 36px; }
+.step { display: flex; gap: 40px; align-items: flex-start; }
+.num { font-family: 'Oswald', Arial, sans-serif; font-size: 72px; font-weight: 600; line-height: 1; color: var(--green-light); width: 72px; }
+.steptext { font-size: 32px; line-height: 1.4; color: var(--light); flex: 1; }
+.steptext b { color: var(--light); }
+.nextstep { font-size: 28px; line-height: 1.4; color: var(--lightbody); border-top: 2px solid #33415C; padding-top: 28px; }
+
+/* ---------- sources ---------- */
+.srclist { font-size: 24px; line-height: 1.35; color: var(--body); display: flex; flex-direction: column; gap: 14px; }
+.srcgroup { font-size: 24px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 2px; }
+.cols { display: flex; gap: 64px; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- footer ---------- */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; gap: 40px; }
+.src { font-size: 24px; color: var(--muted); }
+.pg { font-size: 24px; color: var(--muted); }
+section.dark .src, section.dark .pg { color: var(--lightbody); }
+section.accent .src, section.accent .pg { color: #E3EEDB; }
+
+a { color: var(--green); }
+table { border-collapse: collapse; background: #FBFCF9; }
+th, td { padding: 18px 20px; text-align: left; border: 1px solid var(--line); }
+#controls button { font: 600 16px 'Public Sans', Arial, sans-serif; color: #F6F7F3; background: #14213D; border: 1px solid #5A6885; border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+#controls button:focus-visible { outline: 3px solid #8FD16A; }
+
+/* Wide screens: one slide at a time, scaled to fit */
+@media (min-width: 801px) {
+  html, body { height: 100%; overflow: hidden; background: #0B1220; }
+  #deck { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+  #deck > section { display: none; position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  #deck > section.on { display: flex; }
+  #controls { position: fixed; left: 50%; transform: translateX(-50%); bottom: 6px; display: flex; gap: 8px; opacity: .4; transition: opacity .2s; }
+  #controls:hover, #controls:focus-within { opacity: 1; }
+}
+/* Phones: all slides in one scrolling page */
+@media (max-width: 800px) {
+  #controls { display: none; }
+  section { padding: 40px 20px; gap: 20px; }
+  .row, .cards, .cols { flex-direction: column; align-items: stretch; gap: 20px; }
+  .chart { padding: 6px; }
+  .chart img { width: 100% !important; height: auto !important; display: block; }
+  .card { padding: 24px; gap: 12px; }
+  .stats { gap: 20px; }
+  h1 { font-size: 56px; } h2, section.accent h2 { font-size: 34px; } h3 { font-size: 26px; }
+  .big, .card .big { font-size: 52px; }
+  .num { font-size: 40px; width: 32px; } .step { gap: 14px; } .steps { gap: 20px; }
+  .eyebrow { font-size: 14px; letter-spacing: 1.5px; }
+  .cover-sub { font-size: 24px; } .cover-bar { width: 80px; height: 6px; }
+  .lead, .statlabel, .note, .caption, .cardtext, .steptext, .nextstep, .verdict, .cover-meta { font-size: 17px; }
+  .cardlabel, .srclist, .srcgroup { font-size: 15px; }
+  .datatable { font-size: 14px; } th, td { padding: 8px; overflow-wrap: anywhere; }
+  .foot { position: static; width: auto; } .src, .pg { font-size: 12px; }
+}
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { height: auto; overflow: visible; }
+  #deck { position: static; height: auto; transform: none !important; left: 0 !important; top: 0 !important; }
+  #deck > section { display: flex; position: relative; width: 1920px; height: 1080px; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #controls { display: none; }
+}
+</style>
+</head>
+<body>
+<main id="deck">
+<section id="cover" class="dark">
+<p class="eyebrow">Applied Analytics Club · Seattle Sports &amp; the Economy</p>
+<div class="spacer"></div>
+<div class="cover-bar"></div>
+<h1>Game Day Pricing</h1>
+<p class="cover-sub">How Seattle sports move hotel and housing prices</p>
+<div class="spacer"></div>
+<p class="cover-meta">Data: Engine · CoStar/STR · Visit Seattle · Zillow · US Census  |  November 2026</p>
+</section>
+
+<section id="answer">
+<div class="head">
+<p class="eyebrow">The short answer</p>
+<h2>Two very different stories</h2>
+</div>
+<div class="cards">
+<div class="card d1">
+<p class="cardlabel">Hotels · short term</p>
+<p class="big">+19%</p>
+<p class="cardtext">Hotel prices near Lumen Field the night before a Seahawks home game. Big events push occupancy past 90%.</p>
+<p class="verdict yes">Yes: sports raise prices</p>
+</div>
+<div class="card d2">
+<p class="cardlabel">Housing · long term</p>
+<p class="big warm">+9% vs +43%</p>
+<p class="cardtext">Home value growth since 2016: Pioneer Square (next to the stadiums) vs. Seattle overall.</p>
+<p class="verdict no">No stadium premium found</p>
+</div>
+</div>
+<div class="foot"><p class="src">Sources: Engine NFL hotel study (2025-26); Zillow Home Value Index (Oct 2016 to Oct 2026)</p><p class="pg">2</p></div>
+</section>
+
+<section id="data" class="alt">
+<div class="head">
+<p class="eyebrow">Our data</p>
+<h2>Five sources, 26 years</h2>
+</div>
+<table class="datatable">
+<tr><th style="width:26%">Dataset</th><th style="width:48%">What it covers</th><th style="width:26%">Size</th></tr>
+<tr><td>Engine NFL hotel study</td><td>Hotel prices within 5 miles of Lumen Field, every 2025-26 home game</td><td>~63M price quotes, 32 NFL cities</td></tr>
+<tr class="rowband"><td>CoStar / STR</td><td>Seattle hotel occupancy and room rates on World Cup match days</td><td>2026 vs. same dates in 2025</td></tr>
+<tr><td>Visit Seattle and news reports</td><td>Occupancy and economic impact of playoffs, All-Star Game, World Cup</td><td>2014 to 2026</td></tr>
+<tr class="rowband"><td>Zillow ZHVI and ZORI</td><td>Monthly home values and rents for 23 Seattle ZIP codes</td><td>10,303 monthly values, 23 ZIPs</td></tr>
+<tr><td>US Census Gazetteer</td><td>ZIP code center points, to measure distance from the stadiums</td><td>23 ZIPs</td></tr>
+</table>
+<div class="foot"><p class="src">Zillow and Census data downloaded and cleaned with our Python script (fetch_data.py)</p><p class="pg">3</p></div>
+</section>
+
+<section id="games">
+<div class="head">
+<p class="eyebrow">Hotels · Seahawks</p>
+<h2>Game nights cost more</h2>
+</div>
+<div class="row">
+<div class="chart d1"><img src="charts/01_seahawks_game_nights.png" alt="Bar chart: hotel price on each 2025-26 Seahawks home game night vs. a normal night. Game nights are higher in 9 of 10 games, up to +25% for the 49ers on Sep 7 and +24% for the playoff game on Jan 17." style="width:1100px;height:520px;object-fit:contain"></div>
+<div class="stats">
+<div class="stat d2"><p class="big">+$45</p><p class="statlabel">per night, the night before a home game (+19%)</p></div>
+<div class="stat d3"><p class="big ink">+24%</p><p class="statlabel">on the night of the 49ers playoff game</p></div>
+</div>
+</div>
+<div class="foot"><p class="src">Source: Engine, hotels within 5 miles of Lumen Field, Sep 2025 to Feb 2026</p><p class="pg">4</p></div>
+</section>
+
+<section id="nfl" class="alt">
+<div class="head">
+<p class="eyebrow">Hotels · Compared with the NFL</p>
+<h2>Seattle sits mid-pack</h2>
+</div>
+<div class="row">
+<div class="chart d1"><img src="charts/02_night_before_vs_game_night.png" alt="Bar chart: Seattle hotel prices rise 19% the night before a game and 11% on game night; the NFL average for the night before is 11%." style="width:760px;height:488px;object-fit:contain"></div>
+<div class="chart d2"><img src="charts/03_nfl_market_comparison.png" alt="Horizontal bar chart of game-night hotel price change for all 32 NFL markets, from Green Bay +149% to New England -12%. Seattle is +11%, near the middle." style="width:436px;height:560px;object-fit:contain"></div>
+<div class="stats">
+<div class="stat d3"><p class="big">12th</p><p class="statlabel">of 32 NFL cities for the night-before price jump</p></div>
+</div>
+</div>
+<div class="foot"><p class="src">Source: Engine NFL hotel prices study, 2025-26 season</p><p class="pg">5</p></div>
+</section>
+
+<section id="occupancy">
+<div class="head">
+<p class="eyebrow">Hotels · Big events</p>
+<h2>Big events fill hotels past 90%</h2>
+</div>
+<div class="row">
+<div class="chart d1"><img src="charts/07_event_hotel_occupancy.png" alt="Horizontal bar chart of hotel occupancy: typical January weekend 55%, World Cup matches 74.8% and 84.1%, July 2025 with Mariners and Storm games 89.2%, Seahawks playoffs 90%, MLB All-Star Game 95.3% and All-Star Week 95.8%." style="width:1020px;height:567px;object-fit:contain"></div>
+<div class="stats">
+<div class="stat d2"><p class="big ink">55%</p><p class="statlabel">a typical January weekend</p></div>
+<div class="stat d3"><p class="big">95.8%</p><p class="statlabel">downtown during MLB All-Star Week, July 2023</p></div>
+</div>
+</div>
+<div class="foot"><p class="src">Sources: Visit Seattle; Washington Research Council; CoStar/STR; KIRO 7</p><p class="pg">6</p></div>
+</section>
+
+<section id="worldcup" class="alt">
+<div class="head">
+<p class="eyebrow">Hotels · FIFA World Cup 2026</p>
+<h2>Higher prices, not more guests</h2>
+</div>
+<div class="row center">
+<div class="chart d1"><img src="charts/05_world_cup_2026.png" alt="Two bar charts for Seattle World Cup match days vs. the same dates in 2025. Room rates rose 15% on June 15 and 64.3% to $340 on June 19. Occupancy fell 9.8% on June 15 and rose only 3% on June 19." style="width:1380px;height:577px;object-fit:contain"></div>
+</div>
+<div class="foot"><p class="src">Source: CoStar/STR via news coverage, July 2026. 2025 values derived from reported % changes.</p><p class="pg">7</p></div>
+</section>
+
+<section id="impact">
+<div class="head">
+<p class="eyebrow">Hotels · Economic impact</p>
+<h2>$889M from six World Cup matches</h2>
+</div>
+<div class="row">
+<div class="chart d1"><img src="charts/08_economic_impact.png" alt="Bar chart on a log scale of estimated economic impact: Seahawks playoffs January 2015 $6M, MLB All-Star Week 2023 $50M projected, World Cup 2026 forecasts of $846M and $929M, and a final estimate of $889M." style="width:1040px;height:555px;object-fit:contain"></div>
+<div class="stats">
+<div class="stat d2"><p class="big">$109M</p><p class="statlabel">in state and local taxes</p></div>
+<div class="stat d3"><p class="big ink">~20,000</p><p class="statlabel">jobs supported</p></div>
+<p class="note">These are promoter estimates. Independent economists usually find smaller net gains.</p>
+</div>
+</div>
+<div class="foot"><p class="src">Sources: Visit Seattle via KIRO 7 (2026); Visit Seattle (2023); Washington Research Council (2015)</p><p class="pg">8</p></div>
+</section>
+
+<section id="question" class="accent">
+<p class="eyebrow">Part 2 · Housing</p>
+<h2>Does living near a stadium make your home worth more?</h2>
+<p class="lead">We tested it with 26 years of monthly Zillow data for 23 Seattle ZIP codes.</p>
+<div class="foot"><p class="src">Zillow Home Value Index (2000 to 2026) and Observed Rent Index (2015 to 2026)</p><p class="pg">9</p></div>
+</section>
+
+<section id="homes">
+<div class="head">
+<p class="eyebrow">Housing · Home values 2000 to 2026</p>
+<h2>Stadium areas lagged the city</h2>
+</div>
+<div class="row">
+<div class="chart d1"><img src="charts/09_home_values_2000_2026.png" alt="Line chart of typical home values from 2000 to 2026. Seattle citywide rises to about $820K. The stadium ZIPs, SoDo 98134 and Pioneer Square 98104, stay well below it, and Uptown 98109 near Climate Pledge Arena falls behind after 2022." style="width:1100px;height:550px;object-fit:contain"></div>
+<div class="stats">
+<div class="stat d2"><p class="big ink">+43%</p><p class="statlabel">Seattle overall, since Oct 2016</p></div>
+<div class="stat d3"><p class="big warm">+9%</p><p class="statlabel">Pioneer Square (98104), next to the stadiums</p></div>
+</div>
+</div>
+<div class="foot"><p class="src">Source: Zillow Home Value Index, all homes, mid-tier, seasonally adjusted, monthly to Oct 2026</p><p class="pg">10</p></div>
+</section>
+
+<section id="distance" class="alt">
+<div class="head">
+<p class="eyebrow">Housing · 23 Seattle ZIP codes</p>
+<h2>Farther away, more growth</h2>
+</div>
+<div class="row">
+<div class="chart d1"><img src="charts/11_distance_vs_growth.png" alt="Scatter plot of 23 Seattle ZIP codes: distance from Lumen Field against home value change from 2016 to 2026. The trend line slopes upward: ZIPs farther from the stadium grew more. The stadium ZIPs 98104, 98134 and 98109 are below the Seattle average of +43%." style="width:900px;height:580px;object-fit:contain"></div>
+<div class="stats">
+<div class="stat d2"><p class="big">r = 0.69</p><p class="statlabel">a strong link between distance from Lumen Field and 10-year home value growth</p></div>
+<div class="stat d3"><p class="big ink">+6.4 pts</p><p class="statlabel">more growth for every mile away from the stadium</p></div>
+</div>
+</div>
+<div class="foot"><p class="src">Sources: Zillow ZHVI by ZIP (Oct 2016 to Oct 2026); US Census 2023 ZCTA Gazetteer</p><p class="pg">11</p></div>
+</section>
+
+<section id="arena">
+<div class="head">
+<p class="eyebrow">Housing · Rents and Climate Pledge Arena</p>
+<h2>No rent boost near the arenas</h2>
+</div>
+<div class="row top">
+<div class="pair">
+<div class="chart d1"><img src="charts/10_rents_since_2019.png" alt="Line chart of rents indexed to January 2019. Seattle citywide is up 23%, Uptown 98109 up 19%, and Pioneer Square 98104 only up 2%." style="width:768px;height:363px;object-fit:contain"></div>
+<p class="caption">Rents since 2019: Seattle <b>+23%</b>, Pioneer Square only <b>+2%</b></p>
+</div>
+<div class="pair">
+<div class="chart d2"><img src="charts/12_climate_pledge_before_after.png" alt="Bar chart comparing the arena ZIP 98109 with Seattle in the two years before and after Climate Pledge Arena opened in October 2021. After opening, 98109 rents rose 2.1% vs. 5.5% citywide, and home values fell 1.2% vs. a 3.7% rise citywide." style="width:768px;height:434px;object-fit:contain"></div>
+<p class="caption">2 years after the arena opened: nearby rents <b>+2.1%</b> vs. city <b>+5.5%</b></p>
+</div>
+</div>
+<div class="foot"><p class="src">Source: Zillow Observed Rent Index and Home Value Index. Before = Oct 2019 to Oct 2021, after = Oct 2021 to Oct 2023.</p><p class="pg">12</p></div>
+</section>
+
+<section id="why" class="alt">
+<div class="head">
+<p class="eyebrow">Possible explanations</p>
+<h2>Why no stadium premium?</h2>
+</div>
+<div class="cards">
+<div class="card d1">
+<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>
+<h3>Condos, not houses</h3>
+<p class="cardtext">Downtown housing is mostly condos, which may explain slower growth. We didn’t test condos and houses separately.</p>
+</div>
+<div class="card d2">
+<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 0 1 0 8M18 14c3 1 4 3 4 7"/></svg>
+<h3>Remote work</h3>
+<p class="cardtext">COVID emptied downtown offices. Pioneer Square rents fell further than the city’s and barely recovered.</p>
+</div>
+<div class="card d3">
+<svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+<h3>Game days are rare</h3>
+<p class="cardtext">About 10 Seahawks home games a year. Noise and traffic can cancel out the excitement.</p>
+</div>
+</div>
+<p class="note">Correlation, not causation: we can’t fully separate the stadiums from everything else happening downtown.</p>
+<div class="foot"><p class="src">Analysis of Zillow ZHVI and ZORI by ZIP code</p><p class="pg">13</p></div>
+</section>
+
+<section id="takeaways" class="dark">
+<div class="head">
+<p class="eyebrow">Takeaways</p>
+<h2>Short spikes, no lasting premium</h2>
+</div>
+<div class="steps">
+<div class="step d1"><p class="num">1</p><p class="steptext"><b>Sports create short, sharp hotel price spikes:</b> typically +11% on Seahawks game nights (as high as +25%), up to +64% on World Cup match days.</p></div>
+<div class="step d2"><p class="num">2</p><p class="steptext"><b>Hotels win mainly through higher prices,</b> not more guests. World Cup occupancy was flat or down.</p></div>
+<div class="step d3"><p class="num">3</p><p class="steptext"><b>Housing near the stadiums shows no premium.</b> Over 10 years, ZIPs farther from Lumen Field grew more.</p></div>
+</div>
+<p class="nextstep">Next step: test cause and effect with a difference-in-differences model on daily hotel prices for game days vs. non-game days.</p>
+<div class="foot"><p class="src">Applied Analytics Club · Seattle Sports &amp; the Economy</p><p class="pg">14</p></div>
+</section>
+
+<section id="sources" class="alt">
+<div class="head">
+<p class="eyebrow">References</p>
+<h2>Sources</h2>
+</div>
+<div class="cols">
+<div class="col">
+<p class="srcgroup">Hotels</p>
+<p class="srclist"><a href="https://engine.com/data/nfl-hotel-prices/seattle-seahawks">Engine, NFL hotel prices: Seattle Seahawks (2026)</a></p>
+<p class="srclist"><a href="https://researchcouncil.org/seattle-businesses-win-when-the-seahawks-do/">Washington Research Council, Seattle businesses win when the Seahawks do (2015)</a></p>
+<p class="srclist"><a href="https://www.costar.com/article/1567921497/one-tournament-three-very-different-stories-for-seattle-hotels">CoStar, One tournament, three very different stories for Seattle hotels (2026)</a></p>
+<p class="srclist"><a href="https://www.kiro7.com/news/local/seattle-world-cup-matches-deliver-889-million-impact-hospitality-results-are-mixed/COHZIP57YBDZHHSN4DFJXVOHBE/">KIRO 7, Seattle World Cup matches deliver $889 million impact (2026)</a></p>
+<p class="srclist"><a href="https://www.kiro7.com/news/local/downtown-seattle-hotels-break-record-with-126m-revenue-july/2G5KHZ5HQ5EJPNRYHUW7LQOZYM/">KIRO 7, Downtown Seattle hotels break record with $126M in July (2025)</a></p>
+<p class="srclist"><a href="https://visitseattle.org/press/press-releases/visit-seattle-celebrates-record-setting-8-2-billion-in-visitor-spending-at-annual-meeting/">Visit Seattle, MLB All-Star Week and annual hotel data (2023 to 2025)</a></p>
+</div>
+<div class="col">
+<p class="srcgroup">Housing</p>
+<p class="srclist"><a href="https://www.zillow.com/research/data/">Zillow Research, ZHVI and ZORI by ZIP code and city</a></p>
+<p class="srclist"><a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">US Census Bureau, 2023 ZCTA Gazetteer</a></p>
+<p class="srcgroup">Background</p>
+<p class="srclist"><a href="https://magazine.washington.edu/do-pro-sports-pay-off-economists-dont-find-much-reason-to-cheer">UW Magazine, Do pro sports pay off? Economists don’t find much reason to cheer</a></p>
+<p class="srcgroup">Code</p>
+<p class="srclist">fetch_data.py and seattle_sports_lodging.py (Python, matplotlib)</p>
+</div>
+</div>
+<div class="foot"><p class="src">Applied Analytics Club · Seattle Sports &amp; the Economy</p><p class="pg">15</p></div>
+</section>
+
+</main>
+<nav id="controls" aria-label="Slide controls">
+<button id="prev" aria-label="Previous slide">&larr;</button>
+<button id="next" aria-label="Next slide">&rarr;</button>
+<button id="full">Full screen</button>
+</nav>
+<script>
+const deck = document.getElementById('deck');
+const slides = [...deck.children];
+const wide = matchMedia('(min-width: 801px)');
+let at = 0;
+function show(n, save = true) {
+  at = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('on', i === at));
+  if (save) history.replaceState(null, '', '#' + (at + 1));
+}
+function fit() {
+  if (!wide.matches) { deck.style.cssText = ''; return; }
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  deck.style.transform = 'scale(' + k + ')';
+  deck.style.left = (innerWidth - 1920 * k) / 2 + 'px';
+  deck.style.top = (innerHeight - 1080 * k) / 2 + 'px';
+}
+const full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+const fromHash = () => show((parseInt(location.hash.slice(1), 10) || 1) - 1, false);
+document.getElementById('prev').onclick = () => show(at - 1);
+document.getElementById('next').onclick = () => show(at + 1);
+document.getElementById('full').onclick = full;
+addEventListener('keydown', e => {
+  if (!wide.matches || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ' && e.target.closest('button, a')) return;
+  const go = { ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, ArrowLeft: at - 1, PageUp: at - 1, Home: 0, End: slides.length - 1 }[e.key];
+  if (go !== undefined) { e.preventDefault(); show(go); }
+  else if (e.key === 'f') full();
+});
+let x0 = null;
+addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - x0;
+  if (wide.matches && Math.abs(dx) > 60) show(at + (dx < 0 ? 1 : -1));
+});
+addEventListener('hashchange', fromHash);
+addEventListener('resize', fit);
+fit(); fromHash();
+</script>
+</body>
+</html>
